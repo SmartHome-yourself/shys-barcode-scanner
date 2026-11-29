@@ -39,7 +39,7 @@ from pathlib import Path
 SCHEMA_VERSION = 1
 USER_AGENT = (
     "SHYS-Barcode-Scanner-CatalogBuilder/1.4 "
-    "(+https://github.com/kallejoken/shys-barcode-scanner)"
+    "(+https://github.com/SmartHome-yourself/shys-barcode-scanner)"
 )
 LICENSE = "Open Database License (ODbL) 1.0"
 CONTENTS_LICENSE = "Database Contents License (DbCL) 1.0"

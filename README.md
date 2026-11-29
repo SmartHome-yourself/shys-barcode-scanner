@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/HA%20Marketplace-Custom-F9B013.svg?style=for-the-badge&labelColor=002039" alt="Home Assistant Marketplace"></a>
-  <a href="https://github.com/kallejoken/shys-barcode-scanner/releases"><img src="https://img.shields.io/badge/Version-1.4.1-00AEE7.svg?style=for-the-badge&labelColor=002039" alt="Version 1.4.1"></a>
+  <a href="https://github.com/SmartHome-yourself/shys-barcode-scanner/releases"><img src="https://img.shields.io/badge/Version-1.4.1-00AEE7.svg?style=for-the-badge&labelColor=002039" alt="Version 1.4.1"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2024.12%2B-2E6EB4.svg?style=for-the-badge&labelColor=002039" alt="Home Assistant 2024.12+">
 </p>
 
@@ -14,22 +14,17 @@
 Die selbstlernende Barcode-Datenbank für den [ESPHome-Barcode-Scanner von SmartHome yourself](https://github.com/SmartHome-yourself/barcode-scanner-for-esphome).
 Unbekannte Produkte lernst du einmal an, danach kennt Home Assistant sie für immer, auch ohne Internet.
 
-> [!NOTE]
-> **Test-Repo:** Dieses Repository unter `kallejoken` ist die öffentliche Testversion.
-> Nach der Testphase zieht die Integration zu [SmartHome-yourself](https://github.com/SmartHome-yourself) um.
-> Wir sagen rechtzeitig Bescheid, dann einfach das neue Repo im Marketplace eintragen.
-
 ## Installation über den Home Assistant Marketplace in 3 Schritten
 
 Seit Home Assistant 2026.11 ist der **Marketplace** (ehemals HACS) direkt eingebaut – du musst nichts extra vorinstallieren.
 
 **1. Repository im Marketplace hinzufügen**
 
-[![In Home Assistant öffnen: Repository im Marketplace hinzufügen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=kallejoken&repository=shys-barcode-scanner&category=integration)
+[![In Home Assistant öffnen: Repository im Marketplace hinzufügen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=SmartHome-yourself&repository=shys-barcode-scanner&category=integration)
 
 Ein Klick auf den Button öffnet das Repository direkt im Marketplace deines Home Assistant.
 Ohne Button: *Einstellungen → Marketplace → oben rechts „Über Link hinzufügen“* →
-`kallejoken/shys-barcode-scanner` (oder die volle GitHub-URL) eintragen → *Hinzufügen*.
+`SmartHome-yourself/shys-barcode-scanner` (oder die volle GitHub-URL) eintragen → *Hinzufügen*.
 *(Auf älteren HA-Versionen vor 2026.11: über HACS → Benutzerdefinierte Repositories, Kategorie **Integration**.)*
 
 **2. Installieren & neu starten**
@@ -125,7 +120,7 @@ Ab Version 1.4.0 kannst du einen kompletten deutschen Produktkatalog direkt in H
 - **Nur deutsche Produkte:** Übernommen werden nur Einträge, die in den Datenbanken als in Deutschland erhältlich markiert sind (`en:germany`), mit gültiger EAN-8/EAN-13 (Prüfziffer geprüft) und einem echten Produktnamen. Gespeichert werden nur EAN, Marke und Name – keine Bilder, Nährwerte oder Zutaten.
 - **Getrennt von deiner Datenbank:** Der Katalog liegt als eigene SQLite-Datei unter `<config>/shys_barcode_scanner_catalog.db` – nicht in `.storage`. Deine persönliche Produktliste und das HA-Backup bleiben dadurch klein. Erst wenn du einen Artikel tatsächlich scannst, landet genau dieser eine Artikel in deiner Produktdatenbank.
 - **Sicher aktualisieren:** Jede Datei wird gegen die SHA256-Prüfsumme aus dem Manifest geprüft, die neue Datenbank wird komplett aufgebaut und erst dann atomar ausgetauscht. Laufende Scans sehen nie einen halben Katalog. Abgewählte Kategorien verschwinden beim nächsten Laden.
-- **Monatlich frisch:** Eine GitHub Action baut den Katalog jeden Monat (am 1. um 03:00 UTC) neu aus den offiziellen Datenbank-Exporten und legt ihn im Release [`offline-catalog-de`](https://github.com/kallejoken/shys-barcode-scanner/releases/tag/offline-catalog-de) ab. Mit **Nach Updates prüfen** siehst du im Panel, ob es einen neueren Stand gibt.
+- **Monatlich frisch:** Eine GitHub Action baut den Katalog jeden Monat (am 1. um 03:00 UTC) neu aus den offiziellen Datenbank-Exporten und legt ihn im Release [`offline-catalog-de`](https://github.com/SmartHome-yourself/shys-barcode-scanner/releases/tag/offline-catalog-de) ab. Mit **Nach Updates prüfen** siehst du im Panel, ob es einen neueren Stand gibt.
 - **100 % offline:** Im Tab **Einstellungen** „Lokalen Offline-Katalog nutzen“ an- und *Open Food Facts* sowie *ean-suche.net* ausschalten. Unbekannte Codes landen dann wie gewohnt unter *Unbekannte Scans* bzw. in der Push-Antwort.
 
 Selbst bauen (z. B. für einen eigenen Spiegel): `python3 scripts/build_offline_catalog.py --out dist/catalog` – nur Python-Standardbibliothek, die Exporte werden gestreamt und nicht auf der Platte zwischengespeichert.

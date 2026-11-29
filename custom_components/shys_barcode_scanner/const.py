@@ -146,7 +146,7 @@ CATALOG_MANIFEST_FILE: Final = "catalog-de-manifest.json"
 CATALOG_SCHEMA_VERSION: Final = 1
 CATALOG_MAX_FILE_BYTES: Final = 200 * 1024 * 1024
 DEFAULT_CATALOG_BASE_URL: Final = (
-    "https://github.com/kallejoken/shys-barcode-scanner/releases/download/offline-catalog-de"
+    "https://github.com/SmartHome-yourself/shys-barcode-scanner/releases/download/offline-catalog-de"
 )
 CATALOG_LICENSE: Final = "ODbL (Open Database License)"
 CATALOG_ATTRIBUTION: Final = (

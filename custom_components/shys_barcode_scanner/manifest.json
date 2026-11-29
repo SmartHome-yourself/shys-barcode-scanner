@@ -11,10 +11,10 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://github.com/kallejoken/shys-barcode-scanner",
+  "documentation": "https://github.com/SmartHome-yourself/shys-barcode-scanner",
   "integration_type": "service",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/kallejoken/shys-barcode-scanner/issues",
+  "issue_tracker": "https://github.com/SmartHome-yourself/shys-barcode-scanner/issues",
   "requirements": [],
   "single_config_entry": true,
   "version": "1.4.1"
