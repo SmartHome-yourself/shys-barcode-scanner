@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/HA%20Marketplace-Custom-F9B013.svg?style=for-the-badge&labelColor=002039" alt="Home Assistant Marketplace"></a>
-  <a href="https://github.com/SmartHome-yourself/shys-barcode-scanner/releases"><img src="https://img.shields.io/badge/Version-1.4.3-00AEE7.svg?style=for-the-badge&labelColor=002039" alt="Version 1.4.3"></a>
+  <a href="https://github.com/SmartHome-yourself/shys-barcode-scanner/releases"><img src="https://img.shields.io/badge/Version-1.4.4-00AEE7.svg?style=for-the-badge&labelColor=002039" alt="Version 1.4.4"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2024.12%2B-2E6EB4.svg?style=for-the-badge&labelColor=002039" alt="Home Assistant 2024.12+">
 </p>
 
@@ -95,7 +95,7 @@ Die Einstellungen erreichst du direkt im Panel unter **Einstellungen** (inkl. ei
 | Lokalen Offline-Katalog nutzen | an | Scans zuerst im heruntergeladenen deutschen Offline-Katalog suchen |
 | Open Food Facts / ean-suche.net | an | Online-Datenquellen einzeln abschaltbar |
 | OpengtinDB-QueryID | leer | Eigene ID von <https://opengtindb.org/userid.php> |
-| Handys für Benachrichtigungen | leer | Mehrfachauswahl, z. B. `notify.mobile_app_mein_handy` und `notify.mobile_app_pixel_frau` (mit Direkt-Antwort, siehe unten) |
+| Empfänger für Benachrichtigungen | leer | Mehrfachauswahl, gruppiert nach **Handy**, **Uhr** (Wear OS) und **Dienst** (z. B. TV, Assistant SDK, Notify-Gruppen). Beispiel: `notify.mobile_app_mein_handy` (mit Direkt-Antwort, siehe unten) |
 | Nur an anwesende Personen senden | aus | Push nur an Handys, deren Person bzw. Gerät als *Zuhause* erkannt wird |
 | Kurze Erfolgs-Nachricht mit Rückgängig-Button | aus | Nach einem bekannten Scan eine kurze Push mit **Rückgängig** senden (respektiert den Anwesenheitsfilter) |
 | User-Agent | SHYSBarcodeScanner/1.0 … | Open Food Facts wünscht `AppName/Version (deine-mail@example.com)` |
@@ -130,7 +130,9 @@ Selbst bauen (z. B. für einen eigenen Spiegel): `python3 scripts/build_offline_
 ## Push-Nachricht mit Direkt-Antwort
 
 1. Home-Assistant-App (iOS oder Android) auf den Handys einrichten.
-2. *Geräte & Dienste → SHYS Barcode Scanner → Konfigurieren* → unter **Handys für Benachrichtigungen** eines oder mehrere Geräte aus der Liste wählen (eigene Notify-Gruppen kannst du zusätzlich eintippen).
+2. *Geräte & Dienste → SHYS Barcode Scanner → Konfigurieren* → unter **Empfänger für Benachrichtigungen** eines oder mehrere Geräte aus der Liste wählen (eigene Notify-Gruppen kannst du zusätzlich eintippen).
+
+   Die Liste ist gruppiert: **Handy ·** (Home-Assistant-App), **Uhr ·** (Wear-OS-Uhr, erkannt an den Uhr-Sensoren der App oder am Gerätemodell) und **Dienst ·** (alle anderen Notify-Dienste). Uhren bekommen dieselbe Nachricht wie Handys; ob Buttons und Textfeld auf der Uhr nutzbar sind, hängt von der Uhr-App ab. Sonstige Dienste zeigen nur Titel und Text, die Antwort-Buttons gibt es nur in der Home-Assistant-App.
 3. Optional den Haken **Nur an anwesende Personen senden** setzen, wenn die Nachricht nur an Leute gehen soll, die Home Assistant gerade als *Zuhause* sieht.
 
 Bei jedem neuen unbekannten Code kommt dann **„Unbekannter Barcode“** auf die ausgewählten Handys:
