@@ -117,9 +117,15 @@ def test_build_settings_payload_lists(hass):
     assert names[LIST] == "Einkaufsliste" and names[DROGERIE] == "Drogerie"
     assert payload["available_notify_services"] == [
         "notify.mobile_app_handy",
-        "notify.familie",
         "notify.mobile_app_offline",
+        "notify.familie",
     ]
+    types = {e["service"]: e["type"] for e in payload["notify_service_entries"]}
+    assert types == {
+        "notify.mobile_app_handy": "phone",
+        "notify.mobile_app_offline": "phone",
+        "notify.familie": "service",
+    }
     assert "notify.notify" not in payload["available_notify_services"]
     assert available_notify_services(hass, ["notify.mobile_app_offline"]) == payload["available_notify_services"]
 
