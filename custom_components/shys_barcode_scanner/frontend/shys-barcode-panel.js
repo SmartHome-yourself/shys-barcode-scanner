@@ -432,14 +432,15 @@ class ShysBarcodePanel extends HTMLElement {
       .join("");
   }
 
-  _notifyLabel(service) {
-    const name = String(service || "").startsWith("notify.") ? service.slice(7) : String(service || "");
-    const watches = (this._settings && this._settings.watch_notify_services) || [];
-    if (name.startsWith("mobile_app_")) {
-      const kind = watches.includes(`notify.${name}`) ? "Uhr" : "Handy";
-      return `${kind} · ${name.slice(11).replace(/_/g, " ")}`;
-    }
-    return name.replace(/_/g, " ") || service;
+  _notifyEntries() {
+    const st = this._settings || {};
+    if (Array.isArray(st.notify_service_entries) && st.notify_service_entries.length) return st.notify_service_entries;
+    return (st.available_notify_services || []).map((svc) => {
+      const name = String(svc || "").startsWith("notify.") ? svc.slice(7) : String(svc || "");
+      const phone = name.startsWith("mobile_app_");
+      const label = phone ? name.slice(11).replace(/_/g, " ") : name.replace(/_/g, " ");
+      return { service: svc, type: phone ? "phone" : "service", name: label, label: `${phone ? "Handy" : "Dienst"} · ${label}` };
+    });
   }
 
   _collectSettings() {
@@ -480,7 +481,7 @@ class ShysBarcodePanel extends HTMLElement {
     if (!this._settings) return `<div class="card empty">Lade Einstellungen …</div>`;
     const s = this._settings.settings || {};
     const todos = this._settings.available_todo_lists || [];
-    const notifies = this._settings.available_notify_services || [];
+    const notifies = this._notifyEntries();
     const disabled = this._isAdmin ? "" : "disabled";
     const todoOptions = todos.length
       ? todos.map((t) => `<option value="${esc(t.entity_id)}" ${t.entity_id === s.todo_entity ? "selected" : ""}>${esc(t.name)}</option>`).join("")
@@ -493,10 +494,21 @@ class ShysBarcodePanel extends HTMLElement {
           return `<label class="check"><input type="checkbox" data-key="quick-${esc(t.entity_id)}" data-quick="${esc(t.entity_id)}" ${checked} ${disabled} /><span>${esc(t.name)}<span class="sub">${esc(t.entity_id)}</span></span></label>`;
         }).join("")
       : `<div class="muted">Keine To-do-Listen gefunden. Lege zuerst eine Einkaufsliste in Home Assistant an.</div>`;
+    const notifyGroups = [
+      ["phone", "Handys (Home-Assistant-App)", ""],
+      ["watch", "Uhren (Wear OS)", "Bekommen dieselbe Nachricht wie Handys. Ob Antwort-Buttons und Textfeld auf der Uhr funktionieren, hängt von der Uhr-App ab."],
+      ["service", "Sonstige Benachrichtigungsdienste", "Erhalten nur Titel und Text. Antwort-Buttons (Produkt benennen, Listen, Verwerfen, Rückgängig) gibt es nur in der Home-Assistant-App."],
+    ];
     const notifyBoxes = notifies.length
-      ? notifies.map((svc) => {
-          const checked = selectedNotify.has(svc) ? "checked" : "";
-          return `<label class="check"><input type="checkbox" data-key="nfy-${esc(svc)}" data-notify="${esc(svc)}" ${checked} ${disabled} /><span>${esc(this._notifyLabel(svc))}<span class="sub">${esc(svc)}</span></span></label>`;
+      ? notifyGroups.map(([type, title, hint]) => {
+          const items = notifies.filter((e) => e.type === type);
+          if (!items.length) return "";
+          const boxes = items.map((e) => {
+            const svc = e.service;
+            const checked = selectedNotify.has(svc) ? "checked" : "";
+            return `<label class="check"><input type="checkbox" data-key="nfy-${esc(svc)}" data-notify="${esc(svc)}" ${checked} ${disabled} /><span>${esc(e.label || svc)}<span class="sub">${esc(svc)}</span></span></label>`;
+          }).join("");
+          return `<div class="lab" style="margin-top:8px">${esc(title)}</div>${hint ? `<div class="muted">${esc(hint)}</div>` : ""}<div class="checklist">${boxes}</div>`;
         }).join("")
       : `<div class="muted">Kein Notify-Dienst gefunden. Die Home-Assistant-App erscheint hier, sobald sie eingerichtet ist.</div>`;
     const adminNote = this._isAdmin
@@ -527,8 +539,8 @@ class ShysBarcodePanel extends HTMLElement {
           ], s.name_format)}</select></div>
       </div>
       <div class="card"><h2>Push-Benachrichtigungen</h2>
-        <div class="field"><span class="lab">Handys für Benachrichtigungen</span>
-          <div class="checklist">${notifyBoxes}</div></div>
+        <div class="field"><span class="lab">Empfänger für Benachrichtigungen</span>
+          <div>${notifyBoxes}</div></div>
         <div class="field"><label class="lab" for="notify-custom">Eigener Notify-Dienst (optional)</label>
           <input id="notify-custom" type="text" data-key="notify-custom" placeholder="z. B. notify.familie" ${disabled} />
           <div class="muted">Für eigene Notify-Gruppen. Mehrere Angaben mit Komma oder Leerzeichen trennen.</div></div>
