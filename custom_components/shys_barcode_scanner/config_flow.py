@@ -80,10 +80,10 @@ def _looks_like_watch_text(*texts: Any) -> bool:
     return any(word in joined for word in WATCH_KEYWORDS)
 
 
-def watch_notify_services(hass: HomeAssistant | None) -> set[str]:
-    """notify.mobile_app_*-Dienste, die zu einer Smartwatch gehören (best effort)."""
+def _mobile_app_devices(hass: HomeAssistant | None) -> dict[str, dict[str, Any]]:
+    """notify.mobile_app_<slug> -> {"name": Gerätename, "watch": bool} (best effort)."""
     if hass is None:
-        return set()
+        return {}
     try:
         from homeassistant.helpers import device_registry as dr_mod
         from homeassistant.helpers import entity_registry as er_mod
@@ -92,44 +92,67 @@ def watch_notify_services(hass: HomeAssistant | None) -> set[str]:
         entity_reg = er_mod.async_get(hass)
         device_reg = dr_mod.async_get(hass)
     except Exception:  # noqa: BLE001 - Registries sind optional
-        return set()
+        return {}
     if device_reg is None:
-        return set()
+        return {}
 
+    mobile_ids: set[str] = set()
     watch_ids: set[str] = set()
     for entry in getattr(entity_reg, "entities", {}).values() if entity_reg is not None else []:
         if (getattr(entry, "platform", "") or "") != "mobile_app":
             continue
-        unique_id = str(getattr(entry, "unique_id", "") or "")
         device_id = getattr(entry, "device_id", None)
-        if device_id and unique_id.endswith(WEAR_ONLY_SENSOR_SUFFIXES):
+        if not device_id:
+            continue
+        mobile_ids.add(device_id)
+        unique_id = str(getattr(entry, "unique_id", "") or "")
+        if unique_id.endswith(WEAR_ONLY_SENSOR_SUFFIXES):
             watch_ids.add(device_id)
 
-    result: set[str] = set()
+    result: dict[str, dict[str, Any]] = {}
     for device in getattr(device_reg, "devices", {}).values():
         name = getattr(device, "name", None)
         if not name:
             continue
-        is_watch = getattr(device, "id", None) in watch_ids or _looks_like_watch_text(
+        device_id = getattr(device, "id", None)
+        is_watch = device_id in watch_ids or _looks_like_watch_text(
             getattr(device, "model", None),
             getattr(device, "manufacturer", None),
             name,
             getattr(device, "name_by_user", None),
         )
-        if is_watch:
-            result.add(f"notify.mobile_app_{slugify(name)}")
+        service = f"notify.mobile_app_{slugify(name)}"
+        if device_id not in mobile_ids and not is_watch and service in result:
+            continue
+        result[service] = {
+            "name": getattr(device, "name_by_user", None) or name,
+            "watch": bool(is_watch),
+        }
     return result
 
 
-def available_notify_services(
-    hass: HomeAssistant | None, current: list[str] | None = None
-) -> list[str]:
-    """Auswahl für Notify-Dienste: mobile_app_* zuerst, interne Systemdienste und Uhren ausgeblendet.
+def watch_notify_services(hass: HomeAssistant | None) -> set[str]:
+    """notify.mobile_app_*-Dienste, die zu einer Smartwatch gehören (best effort)."""
+    return {svc for svc, info in _mobile_app_devices(hass).items() if info["watch"]}
 
-    Bereits ausgewählte Dienste (auch Uhren) bleiben sichtbar, damit bestehende Optionen gültig bleiben.
+
+NOTIFY_TYPE_PHONE = "phone"
+NOTIFY_TYPE_WATCH = "watch"
+NOTIFY_TYPE_SERVICE = "service"
+NOTIFY_TYPE_PREFIX = {NOTIFY_TYPE_PHONE: "Handy", NOTIFY_TYPE_WATCH: "Uhr", NOTIFY_TYPE_SERVICE: "Dienst"}
+_TYPE_ORDER = {NOTIFY_TYPE_PHONE: 0, NOTIFY_TYPE_WATCH: 1, NOTIFY_TYPE_SERVICE: 2}
+
+
+def notify_service_entries(
+    hass: HomeAssistant | None, current: list[str] | None = None
+) -> list[dict[str, str]]:
+    """Alle nutzbaren Notify-Dienste, gruppiert: Handys, Uhren, sonstige Dienste.
+
+    Jeder Eintrag: {"service", "type" (phone|watch|service), "name", "label"}.
+    Nichts wird ausgeblendet außer internen Systemdiensten (es sei denn, sie sind ausgewählt).
     """
     current = list(current or [])
-    watches = watch_notify_services(hass)
+    devices = _mobile_app_devices(hass)
     registered: dict[str, Any] = {}
     if hass is not None:
         try:
@@ -137,32 +160,43 @@ def available_notify_services(
         except Exception:  # noqa: BLE001 - Liste ist best effort
             registered = {}
 
-    mobile: list[str] = []
-    other: list[str] = []
-    for name in registered:
-        full = f"notify.{name}"
-        if name in INTERNAL_NOTIFY_SERVICES and full not in current:
-            continue
-        if full in watches and full not in current:
-            continue
-        if name.startswith("mobile_app_"):
-            mobile.append(full)
+    names = [n for n in registered if not (n in INTERNAL_NOTIFY_SERVICES and f"notify.{n}" not in current)]
+    services = [f"notify.{n}" for n in names]
+    for item in current:
+        if item and item not in services:
+            services.append(item)
+
+    entries: list[dict[str, str]] = []
+    for full in services:
+        bare = full[7:] if full.startswith("notify.") else full
+        info = devices.get(full)
+        if bare.startswith("mobile_app_"):
+            kind = NOTIFY_TYPE_WATCH if info and info["watch"] else NOTIFY_TYPE_PHONE
+            name = info["name"] if info else bare[len("mobile_app_"):].replace("_", " ")
         else:
-            other.append(full)
-
-    result: list[str] = []
-    seen: set[str] = set()
-    for item in [*sorted(mobile), *sorted(other), *current]:
-        if item and item not in seen:
-            seen.add(item)
-            result.append(item)
-    return result
+            kind = NOTIFY_TYPE_SERVICE
+            name = bare.replace("_", " ")
+        entries.append(
+            {"service": full, "type": kind, "name": name, "label": f"{NOTIFY_TYPE_PREFIX[kind]} · {name}"}
+        )
+    entries.sort(key=lambda e: (_TYPE_ORDER[e["type"]], e["name"].casefold(), e["service"]))
+    return entries
 
 
-def _notify_selector(options: list[str]) -> selector.SelectSelector:
+def available_notify_services(
+    hass: HomeAssistant | None, current: list[str] | None = None
+) -> list[str]:
+    """Notify-Dienste in Gruppenreihenfolge: Handys, Uhren, sonstige Dienste. Keine Uhr wird ausgeblendet."""
+    return [e["service"] for e in notify_service_entries(hass, current)]
+
+
+def _notify_selector(entries: list[dict[str, str]]) -> selector.SelectSelector:
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
-            options=options,
+            options=[
+                selector.SelectOptionDict(value=e["service"], label=f'{e["label"]} ({e["service"]})')
+                for e in entries
+            ],
             multiple=True,
             custom_value=True,
             mode=selector.SelectSelectorMode.DROPDOWN,
@@ -205,7 +239,7 @@ def build_options_schema(
             CONF_NOTIFY_SERVICES,
             default=current_notify,
             description={"suggested_value": current_notify},
-        ): _notify_selector(available_notify_services(hass, current_notify)),
+        ): _notify_selector(notify_service_entries(hass, current_notify)),
         vol.Required(
             CONF_NOTIFY_ONLY_HOME, default=bool(values.get(CONF_NOTIFY_ONLY_HOME, False))
         ): selector.BooleanSelector(),

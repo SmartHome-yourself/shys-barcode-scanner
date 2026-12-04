@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from .config_flow import (
     TEXT_OPTION_KEYS,
     available_notify_services,
-    watch_notify_services,
+    notify_service_entries,
     normalize_options,
     validate_notify_services,
 )
@@ -139,7 +139,7 @@ def build_settings_payload(hass: HomeAssistant | None, config: dict[str, Any] | 
         "settings": settings,
         "available_todo_lists": available_todo_lists(hass, extras),
         "available_notify_services": available_notify_services(hass, settings[CONF_NOTIFY_SERVICES]),
-        "watch_notify_services": sorted(watch_notify_services(hass)),
+        "notify_service_entries": notify_service_entries(hass, settings[CONF_NOTIFY_SERVICES]),
         "default_catalog_base_url": DEFAULT_CATALOG_BASE_URL,
     }
 
