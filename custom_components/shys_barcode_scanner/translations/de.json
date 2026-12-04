@@ -36,7 +36,7 @@
           "use_eansuche": "ean-suche.net abfragen",
           "opengtindb_query_id": "OpengtinDB-QueryID (optional)",
           "user_agent": "User-Agent",
-          "notify_services": "Handys für Benachrichtigungen (optional)",
+          "notify_services": "Empfänger für Benachrichtigungen: Handys, Uhren, Dienste (optional)",
           "notify_only_home": "Nur an anwesende Personen senden",
           "notify_on_success": "Kurze Erfolgs-Nachricht mit Rückgängig-Button",
           "esphome_device_prefix": "ESPHome-Gerät für Rückmeldung (optional)",

@@ -36,7 +36,7 @@
           "use_eansuche": "Query ean-suche.net",
           "opengtindb_query_id": "OpengtinDB query ID (optional)",
           "user_agent": "User agent",
-          "notify_services": "Phones to notify (optional)",
+          "notify_services": "Notification recipients: phones, watches, services (optional)",
           "notify_only_home": "Only notify people who are home",
           "notify_on_success": "Short success notification with undo button",
           "esphome_device_prefix": "ESPHome device for feedback (optional)",
