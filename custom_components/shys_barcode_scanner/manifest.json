@@ -2,7 +2,6 @@
   "domain": "shys_barcode_scanner",
   "name": "SHYS Barcode Scanner",
   "codeowners": [
-    "@kallejoken",
     "@SmartHome-yourself"
   ],
   "config_flow": true,
@@ -17,5 +16,5 @@
   "issue_tracker": "https://github.com/SmartHome-yourself/shys-barcode-scanner/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.4.1"
+  "version": "1.4.2"
 }
