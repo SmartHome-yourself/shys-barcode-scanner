@@ -1,0 +1,6 @@
+# Unit-Tests ohne Home Assistant (HA-Attrappen in tests/ha_stubs.py)
+pytest>=8
+pytest-asyncio>=0.24
+aiohttp>=3.9
+voluptuous>=0.13
+pyyaml>=6
