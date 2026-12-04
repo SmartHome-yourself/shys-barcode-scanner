@@ -28,11 +28,11 @@ def test_manifest():
     m = load(COMP / "manifest.json")
     assert m["domain"] == "shys_barcode_scanner"
     assert m["name"] == "SHYS Barcode Scanner"
-    assert m["version"] == "1.4.1"
+    assert m["version"] == "1.4.2"
     assert m["config_flow"] is True
     assert m["iot_class"] == "local_push"
     assert m["dependencies"] == ["http", "panel_custom", "websocket_api"]
-    assert m["codeowners"] == ["@kallejoken", "@SmartHome-yourself"]
+    assert m["codeowners"] == ["@SmartHome-yourself"]
     keys = list(m)
     assert keys[:2] == ["domain", "name"] and keys[2:] == sorted(keys[2:]), "hassfest-Reihenfolge"
     from custom_components.shys_barcode_scanner.const import DOMAIN, VERSION
