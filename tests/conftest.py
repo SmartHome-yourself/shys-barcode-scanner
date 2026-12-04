@@ -146,8 +146,9 @@ class FakeStates:
 
 
 class FakeEntityEntry:
-    def __init__(self, entity_id, platform="mobile_app", device_id=None) -> None:
+    def __init__(self, entity_id, platform="mobile_app", device_id=None, unique_id=None) -> None:
         self.entity_id = entity_id
+        self.unique_id = unique_id
         self.domain = entity_id.split(".", 1)[0]
         self.platform = platform
         self.device_id = device_id
@@ -157,25 +158,27 @@ class FakeEntityRegistry:
     def __init__(self) -> None:
         self.entities: dict[str, FakeEntityEntry] = {}
 
-    def add(self, entity_id, platform="mobile_app", device_id=None):
-        entry = FakeEntityEntry(entity_id, platform=platform, device_id=device_id)
+    def add(self, entity_id, platform="mobile_app", device_id=None, unique_id=None):
+        entry = FakeEntityEntry(entity_id, platform=platform, device_id=device_id, unique_id=unique_id)
         self.entities[entity_id] = entry
         return entry
 
 
 class FakeDeviceEntry:
-    def __init__(self, device_id, name=None, name_by_user=None) -> None:
+    def __init__(self, device_id, name=None, name_by_user=None, model=None, manufacturer=None) -> None:
         self.id = device_id
         self.name = name
         self.name_by_user = name_by_user
+        self.model = model
+        self.manufacturer = manufacturer
 
 
 class FakeDeviceRegistry:
     def __init__(self) -> None:
         self.devices: dict[str, FakeDeviceEntry] = {}
 
-    def add(self, device_id, name=None, name_by_user=None):
-        entry = FakeDeviceEntry(device_id, name=name, name_by_user=name_by_user)
+    def add(self, device_id, name=None, name_by_user=None, model=None, manufacturer=None):
+        entry = FakeDeviceEntry(device_id, name=name, name_by_user=name_by_user, model=model, manufacturer=manufacturer)
         self.devices[device_id] = entry
         return entry
 
