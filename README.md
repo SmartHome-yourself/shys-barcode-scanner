@@ -218,18 +218,6 @@ Nach jedem Scan feuert zusätzlich das Event `shys_barcode_scanner_scan_processe
 - [Produktdaten von EAN-Suche.net](https://ean-suche.net): ca. 60 kostenlose Abfragen pro Stunde. Bei öffentlicher Nutzung ist ein Link als Quellenangabe Pflicht.
 - [OpengtinDB](https://opengtindb.org): nur mit eigener QueryID.
 
-## Entwicklung
-
-```bash
-pip install -r requirements_test.txt
-python -m pytest -q
-```
-
-Die Unit-Tests laufen ohne Home-Assistant-Installation (HA-Attrappen in `tests/ha_stubs.py`).
-
-Icon und Logo (`assets/`) werden mit `python scripts/build_assets.py` aus Roboto Condensed in den SmartHome-yourself-Farben erzeugt
-(Gelb `#F9B013`, Hellblau `#00AEE7`, Blau `#2E6EB4`, Dunkelblau `#002039`).
-
 ---
 
 <p align="center">
