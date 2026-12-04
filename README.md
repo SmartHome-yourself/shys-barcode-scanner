@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/HA%20Marketplace-Custom-F9B013.svg?style=for-the-badge&labelColor=002039" alt="Home Assistant Marketplace"></a>
-  <a href="https://github.com/SmartHome-yourself/shys-barcode-scanner/releases"><img src="https://img.shields.io/badge/Version-1.4.2-00AEE7.svg?style=for-the-badge&labelColor=002039" alt="Version 1.4.2"></a>
+  <a href="https://github.com/SmartHome-yourself/shys-barcode-scanner/releases"><img src="https://img.shields.io/badge/Version-1.4.3-00AEE7.svg?style=for-the-badge&labelColor=002039" alt="Version 1.4.3"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2024.12%2B-2E6EB4.svg?style=for-the-badge&labelColor=002039" alt="Home Assistant 2024.12+">
 </p>
 
