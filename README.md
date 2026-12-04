@@ -157,7 +157,9 @@ Es funktioniert **jede** Integration in Home Assistant, die eine `todo`-Liste an
 - **Home Assistant Einkaufsliste / Lokale To-do-Listen** (komplett offline)
 - **Bring!** (offizielle Home-Assistant-Integration)
 - **Picnic** (Warenkorb direkt als `todo`-Liste)
-- **Todoist**, **Google Tasks**, **Microsoft To Do**, **CalDAV** (z. B. Nextcloud Tasks), **Mealie**
+- **Todoist**, **Google Tasks**, **CalDAV** (z. B. Nextcloud Tasks), **Mealie**, **OurGroceries**, **AnyList**, **Apple iCloud Erinnerungen**, **Alexa-Listen**, **Cookidoo**, **Habitica**, **Remember The Milk**
+
+Nicht offiziell: **Google Notizen (Keep)** hat keine offizielle Schnittstelle, **Microsoft To Do** gibt es nur als inoffizielle Community-Integration. Legt so eine Integration eine `todo`-Liste an, kann der Scanner darauf schreiben – Nutzung auf eigenes Risiko.
 
 Über die optionale Ziel-Liste pro Produkt im Panel lassen sich auch mehrere Listen parallel nutzen (z. B. Lebensmittel an Bring!/Picnic und Drogerie auf eine eigene Liste).
 
