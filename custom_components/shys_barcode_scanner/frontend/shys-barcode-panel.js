@@ -434,7 +434,11 @@ class ShysBarcodePanel extends HTMLElement {
 
   _notifyLabel(service) {
     const name = String(service || "").startsWith("notify.") ? service.slice(7) : String(service || "");
-    if (name.startsWith("mobile_app_")) return `Handy · ${name.slice(11).replace(/_/g, " ")}`;
+    const watches = (this._settings && this._settings.watch_notify_services) || [];
+    if (name.startsWith("mobile_app_")) {
+      const kind = watches.includes(`notify.${name}`) ? "Uhr" : "Handy";
+      return `${kind} · ${name.slice(11).replace(/_/g, " ")}`;
+    }
     return name.replace(/_/g, " ") || service;
   }
 
