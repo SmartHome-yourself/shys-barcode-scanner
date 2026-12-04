@@ -67,11 +67,69 @@ def _select(options: list[str], key: str) -> selector.SelectSelector:
     )
 
 
+# Sensoren, die nur die Wear-OS-App der HA Companion App anlegt (home-assistant/android, wear/)
+WEAR_ONLY_SENSOR_SUFFIXES: tuple[str, ...] = ("_on_body", "_wet_mode", "_theater_mode", "_bedtime_mode")
+# Fallback über Gerätemodell/-name (z. B. wenn die Wear-Sensoren deaktiviert sind)
+WATCH_KEYWORDS: tuple[str, ...] = (
+    "watch", "wear os", "wearos", "smartwatch", "uhr", "fossil gen", "ticwatch", "galaxy watch",
+)
+
+
+def _looks_like_watch_text(*texts: Any) -> bool:
+    joined = " ".join(str(t) for t in texts if t).casefold()
+    return any(word in joined for word in WATCH_KEYWORDS)
+
+
+def watch_notify_services(hass: HomeAssistant | None) -> set[str]:
+    """notify.mobile_app_*-Dienste, die zu einer Smartwatch gehören (best effort)."""
+    if hass is None:
+        return set()
+    try:
+        from homeassistant.helpers import device_registry as dr_mod
+        from homeassistant.helpers import entity_registry as er_mod
+        from homeassistant.util import slugify
+
+        entity_reg = er_mod.async_get(hass)
+        device_reg = dr_mod.async_get(hass)
+    except Exception:  # noqa: BLE001 - Registries sind optional
+        return set()
+    if device_reg is None:
+        return set()
+
+    watch_ids: set[str] = set()
+    for entry in getattr(entity_reg, "entities", {}).values() if entity_reg is not None else []:
+        if (getattr(entry, "platform", "") or "") != "mobile_app":
+            continue
+        unique_id = str(getattr(entry, "unique_id", "") or "")
+        device_id = getattr(entry, "device_id", None)
+        if device_id and unique_id.endswith(WEAR_ONLY_SENSOR_SUFFIXES):
+            watch_ids.add(device_id)
+
+    result: set[str] = set()
+    for device in getattr(device_reg, "devices", {}).values():
+        name = getattr(device, "name", None)
+        if not name:
+            continue
+        is_watch = getattr(device, "id", None) in watch_ids or _looks_like_watch_text(
+            getattr(device, "model", None),
+            getattr(device, "manufacturer", None),
+            name,
+            getattr(device, "name_by_user", None),
+        )
+        if is_watch:
+            result.add(f"notify.mobile_app_{slugify(name)}")
+    return result
+
+
 def available_notify_services(
     hass: HomeAssistant | None, current: list[str] | None = None
 ) -> list[str]:
-    """Auswahl für Notify-Dienste: mobile_app_* zuerst, interne Systemdienste ausgeblendet."""
+    """Auswahl für Notify-Dienste: mobile_app_* zuerst, interne Systemdienste und Uhren ausgeblendet.
+
+    Bereits ausgewählte Dienste (auch Uhren) bleiben sichtbar, damit bestehende Optionen gültig bleiben.
+    """
     current = list(current or [])
+    watches = watch_notify_services(hass)
     registered: dict[str, Any] = {}
     if hass is not None:
         try:
@@ -84,6 +142,8 @@ def available_notify_services(
     for name in registered:
         full = f"notify.{name}"
         if name in INTERNAL_NOTIFY_SERVICES and full not in current:
+            continue
+        if full in watches and full not in current:
             continue
         if name.startswith("mobile_app_"):
             mobile.append(full)
