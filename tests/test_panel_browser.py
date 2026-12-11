@@ -39,7 +39,7 @@ def test_panel_in_headless_chrome():
     assert match, proc.stdout[-2000:] + proc.stderr[-2000:]
     out = json.loads(html.unescape(match.group(1)))
     assert out.get("ok"), out.get("error")
-    assert out["tabs"][1:] == ["Produktdatenbank (1)", "Test & Backup", "Offline-Katalog", "Einstellungen"]
+    assert out["tabs"][1:] == ["Produktdatenbank 1", "Test & Backup", "Offline-Katalog", "Einstellungen"]
     assert out["tabs"][0].startswith("Unbekannte Scans")
     assert out["escaped"] is True
     assert out["noDuplicateEan"] is True

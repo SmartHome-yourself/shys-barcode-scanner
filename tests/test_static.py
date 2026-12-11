@@ -28,7 +28,7 @@ def test_manifest():
     m = load(COMP / "manifest.json")
     assert m["domain"] == "shys_barcode_scanner"
     assert m["name"] == "SHYS Barcode Scanner"
-    assert m["version"] == "1.4.4"
+    assert m["version"] == "1.5.0"
     assert m["config_flow"] is True
     assert m["iot_class"] == "local_push"
     assert m["dependencies"] == ["http", "panel_custom", "websocket_api"]
@@ -105,7 +105,7 @@ def test_panel_js_syntax():
     text = js.read_text(encoding="utf-8")
     assert 'customElements.define("shys-barcode-panel"' in text
     for label in ("Unbekannte Scans", "Produktdatenbank", "Test &amp; Backup", "Einstellungen",
-                  "Speichern &amp; auf Liste", "Verwerfen", "+ Eigenen Code anlegen", "Rückgängig",
+                  "Speichern &amp; auf Liste", "Verwerfen", "Eigenen Code anlegen", "Rückgängig",
                   "Von der Liste entfernt", "Einstellungen speichern", "Test-Push senden"):
         assert label in text
     for ws in ("get_state", "learn", "delete", "dismiss_pending", "scan", "undo_scan",
@@ -145,3 +145,15 @@ def test_brand_assets():
     assert logo2_w > logo2_h and 256 <= logo2_h <= 512
     assert (logo_w, logo_h) == (960, 256)
     assert (logo2_w, logo2_h) == (1920, 512)
+
+
+def test_panel_header_icon_and_version():
+    """Panel-Kopfzeile nutzt das Integrations-Icon aus frontend/ (= brand/icon.png) mit Versions-Query."""
+    icon = COMP / "frontend" / "icon.png"
+    assert icon.is_file()
+    assert icon.read_bytes() == (COMP / "brand" / "icon.png").read_bytes()
+    assert _png_size(icon) == (256, 256)
+    text = (COMP / "frontend" / "shys-barcode-panel.js").read_text(encoding="utf-8")
+    m = json.loads((COMP / "manifest.json").read_text(encoding="utf-8"))
+    assert f'const PANEL_VERSION = "{m["version"]}";' in text
+    assert "const ICON_URL = `/${DOMAIN}_static/icon.png?v=${PANEL_VERSION}`;" in text
