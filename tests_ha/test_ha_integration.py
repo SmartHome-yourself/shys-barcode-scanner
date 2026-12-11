@@ -276,6 +276,21 @@ async def test_panel_js_served(hass: HomeAssistant, setup_frontend, hass_client)
     assert "shys-barcode-panel" in await resp.text()
 
 
+async def test_panel_icon_served_without_auth(
+    hass: HomeAssistant, setup_frontend, hass_client_no_auth
+) -> None:
+    """Das Kopfzeilen-Icon des Panels kommt ohne Anmeldung über den statischen Pfad."""
+    entry = MockConfigEntry(domain=DOMAIN, data={"todo_entity": LIST}, title="Barcode Scanner")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    client = await hass_client_no_auth()
+    resp = await client.get("/shys_barcode_scanner_static/icon.png?v=1.5.0")
+    assert resp.status == 200
+    assert resp.content_type == "image/png"
+    assert (await resp.read())[:8] == b"\x89PNG\r\n\x1a\n"
+
+
 async def test_with_real_shopping_list_todo(hass: HomeAssistant, setup_frontend, request) -> None:
     """Echte HA-Einkaufsliste (todo.shopping_list): add, get_items, update_item (2x/3x), skip."""
     # Die Einkaufsliste speichert in <config>/.shopping_list.json -> vorher/nachher leeren
