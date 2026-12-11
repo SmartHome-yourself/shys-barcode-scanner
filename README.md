@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="https://img.shields.io/badge/HA%20Marketplace-Custom-F9B013.svg?style=for-the-badge&labelColor=002039" alt="Home Assistant Marketplace"></a>
-  <a href="https://github.com/SmartHome-yourself/shys-barcode-scanner/releases"><img src="https://img.shields.io/badge/Version-1.4.4-00AEE7.svg?style=for-the-badge&labelColor=002039" alt="Version 1.4.4"></a>
+  <a href="https://github.com/SmartHome-yourself/shys-barcode-scanner/releases"><img src="https://img.shields.io/badge/Version-1.5.0-00AEE7.svg?style=for-the-badge&labelColor=002039" alt="Version 1.5.0"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2024.12%2B-2E6EB4.svg?style=for-the-badge&labelColor=002039" alt="Home Assistant 2024.12+">
 </p>
 
@@ -53,7 +53,7 @@ Ordner `custom_components/shys_barcode_scanner` nach `<config>/custom_components
 - 👨‍👩‍👧 **Mehrere Handys (seit 1.2.0):** Beliebig viele `notify.mobile_app_*`-Dienste auswählen. Sobald jemand antwortet oder verwirft, verschwindet die Nachricht auf allen Handys. Optional nur an Personen senden, die Home Assistant als *Zuhause* erkennt.
 - ↩️ **Rückgängig (neu in 1.3.0):** Einen versehentlichen Scan im Panel beim *Letzten Scan* mit **Rückgängig** wieder von der Liste nehmen. Optional gibt es dazu eine kurze Erfolgs-Push mit demselben Button – standardmäßig aus, damit bekannte Scans nicht stören.
 - 🛒 **Listenwahl in der Push-Antwort (neu in 1.3.0):** Zusätzliche Schnell-Listen festlegen, dann erscheinen in der Unbekannt-Nachricht zwei Antwort-Buttons (Standard-Liste und erste Zusatz-Liste) plus *Verwerfen*. Alternativ hängst du in der Antwort `@Listenname` an, z. B. `Spülmittel @Drogerie`.
-- 🗂️ **Eigenes Panel „Barcode Scanner“** in der Seitenleiste: Produkte suchen, umbenennen, löschen, eigene Codes für lose Ware oder QR-Sticker anlegen, Test-Scan, JSON-Export und -Import.
+- 🗂️ **Eigenes Panel „Barcode Scanner“** in der Seitenleiste: Produkte suchen, umbenennen, löschen, eigene Codes für lose Ware oder QR-Sticker anlegen, Test-Scan, JSON-Export und -Import. Seit 1.5.0 im ruhigen Home-Assistant-Look: Integrations-Logo in der Kopfzeile, klare Tabs, gut lesbare Texte, Schalter in den Einstellungen und passend zu Hell-, Dunkel- und eigenen HA-Themes – auch auf dem Handy.
 - 📝 **Jede `todo`-Liste als Ziel**, auch pro Produkt (z. B. Drogerie auf eine eigene Liste).
 - ➕ **Duplikat-Schutz:** Trotzdem nochmal eintragen, überspringen oder Menge hochzählen (`2x Milch`).
 - 🔔 **Rückmeldung an den Scanner:** Produktname aufs OLED und passender Piep-Ton (gefunden / unbekannt / Fehler).
@@ -79,7 +79,7 @@ Ordner `custom_components/shys_barcode_scanner` nach `<config>/custom_components
 | Produktdatenbank | Suchen, umbenennen, löschen, eigene Codes für lose Ware/QR-Sticker anlegen, Ziel-Liste pro Produkt |
 | Test & Backup | Test-Scan ohne Scanner, JSON-Export und -Import |
 | Offline-Katalog | Deutschen Offline-Katalog per Kategorie laden, aktualisieren, löschen und offline darin suchen („Auf Einkaufsliste“ / „In eigene DB übernehmen“) |
-| Einstellungen | Alle Integrations-Optionen inkl. Push-Handys und **Test-Push** – derselbe Datenstand wie unter *Konfigurieren* |
+| Einstellungen | Alle Integrations-Optionen inkl. Push-Empfängern (gruppiert nach Handys, Uhren und sonstigen Diensten) und **Test-Push** – derselbe Datenstand wie unter *Konfigurieren* |
 
 ## Optionen (alles optional)
 
